@@ -1,66 +1,19 @@
 /* Leaflet CSS */
 @import "leaflet/dist/leaflet.css";
 
-/* Map pins: white badge, gold ring, green property-type icon, short gold stem to the spot. */
-.realo-pin {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* Custom Property Marker Styles */
+.custom-property-marker {
   background: transparent;
   border: none;
-  transform-origin: 50% 100%;
 }
 
-.realo-pin-badge {
-  display: flex;
-  height: 36px;
-  width: 36px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  background: #fff;
-  border: 2px solid #c69937;
-  color: #0a4834;
-  box-shadow: 0 6px 14px -4px rgba(6, 19, 15, 0.5);
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+.custom-property-marker svg {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  transition: transform 0.2s ease;
 }
 
-.realo-pin-badge svg {
-  height: 18px;
-  width: 18px;
-}
-
-.realo-pin-stem {
-  position: relative;
-  height: 10px;
-  width: 2px;
-  background: #c69937;
-}
-
-.realo-pin-stem::after {
-  content: "";
-  position: absolute;
-  bottom: -3px;
-  left: 50%;
-  height: 6px;
-  width: 6px;
-  margin-left: -3px;
-  border-radius: 9999px;
-  background: #c69937;
-}
-
-.realo-pin:hover .realo-pin-badge {
-  transform: translateY(-2px) scale(1.08);
-}
-
-.realo-pin.is-active .realo-pin-badge {
-  background: #0a4834;
-  color: #c69937;
-  transform: translateY(-4px) scale(1.25);
-}
-
-.realo-pin.is-active {
-  z-index: 1000 !important;
+.custom-property-marker:hover svg {
+  transform: scale(1.1);
 }
 
 /* Map pin card: photo edge to edge, rounded, close button over the photo. */
@@ -107,53 +60,30 @@
   color: #c69937;
 }
 
-/* Groups of nearby pins: stacked green tags that say "Zmadho" (zoom in). */
+/* Groups of nearby pins */
 .realo-cluster {
   background: transparent;
 }
 
 .realo-cluster span {
-  position: absolute;
-  left: 0;
-  top: 6px;
-  height: 32px;
-  width: 88px;
-  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #c69937;
+  box-shadow: 0 0 0 6px rgba(198, 153, 55, 0.35), 0 6px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+}
+
+.realo-cluster span i {
+  height: 38%;
+  width: 38%;
   border-radius: 9999px;
   background: #0a4834;
 }
 
-.realo-cluster .realo-cluster-back {
-  transform: translate(8px, -6px);
-  opacity: 0.45;
-}
-
-.realo-cluster .realo-cluster-mid {
-  transform: translate(4px, -3px);
-  opacity: 0.7;
-}
-
-.realo-cluster .realo-cluster-tag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: 1.5px solid #c69937;
-  color: #e2c27a;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 8px 18px -6px rgba(6, 19, 15, 0.6);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.realo-cluster .realo-cluster-tag svg {
-  height: 15px;
-  width: 15px;
-}
-
-.realo-cluster:hover .realo-cluster-tag {
-  background: #c69937;
-  color: #0a4834;
+.realo-cluster:hover span {
+  transform: scale(1.08);
 }
 
 .leaflet-container {

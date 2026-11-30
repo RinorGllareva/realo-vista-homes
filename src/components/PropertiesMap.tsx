@@ -15,45 +15,32 @@ import {
 } from "@/lib/properties";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPublicPrice } from "@/lib/price";
-import { PROPERTY_TYPE_ICON_SVG } from "@/lib/propertyTypeIcons";
 
 import "leaflet/dist/leaflet.css";
 
-// Pin: a round white badge with a gold ring and the property-type icon, on a short gold stem
-// that points at the location. Turns green with a gold icon while its card is open.
-const pinIcons = new Map<string, L.DivIcon>();
-const pinIcon = (propertyType: string) => {
-  const type = (propertyType || "").toLowerCase();
-  let icon = pinIcons.get(type);
-  if (!icon) {
-    icon = L.divIcon({
-      className: "realo-pin",
-      html: `<span class="realo-pin-badge">${PROPERTY_TYPE_ICON_SVG[type] ?? PROPERTY_TYPE_ICON_SVG.house}</span><i class="realo-pin-stem"></i>`,
-      iconSize: [38, 50],
-      iconAnchor: [19, 49],
-      popupAnchor: [0, -46],
-    });
-    pinIcons.set(type, icon);
-  }
-  return icon;
-};
+// Brand pin, shared by every marker.
+const pinIcon = L.divIcon({
+  className: "custom-property-marker",
+  html: `
+    <svg width="32" height="40" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 0C7.164 0 0 7.164 0 16c0 12 16 24 16 24s16-12 16-24c0-8.836-7.164-16-16-16z" fill="#c69937"/>
+      <circle cx="16" cy="14" r="6" fill="#0a4834"/>
+    </svg>
+  `,
+  iconSize: [32, 40],
+  iconAnchor: [16, 40],
+  popupAnchor: [0, -36],
+});
 
-// Group of nearby pins: stacked tags that invite zooming in. No number on purpose: the site
-// does not show how many listings there are.
-const ZOOM_IN_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>';
-const clusterIcon = () =>
-  L.divIcon({
+// Groups of nearby pins. No number on purpose: the site does not show how many listings there are.
+const clusterIcon = (cluster: { getChildCount: () => number }) => {
+  const count = cluster.getChildCount();
+  const size = count < 10 ? 38 : count < 50 ? 46 : 54;
+  return L.divIcon({
     className: "realo-cluster",
-    html: `<span class="realo-cluster-back"></span><span class="realo-cluster-mid"></span><span class="realo-cluster-tag">${ZOOM_IN_SVG}Zmadho</span>`,
-    iconSize: [96, 40],
-    iconAnchor: [48, 22],
+    html: `<span style="width:${size}px;height:${size}px"><i></i></span>`,
+    iconSize: [size, size],
   });
-
-// Keeps the pin gold while its card is open.
-const pinEvents = {
-  popupopen: (e: L.LeafletEvent) => (e.target as L.Marker).getElement()?.classList.add("is-active"),
-  popupclose: (e: L.LeafletEvent) => (e.target as L.Marker).getElement()?.classList.remove("is-active"),
 };
 
 // Rough box around Kosovo, to leave out listings with broken coordinates (e.g. 0,0).
@@ -158,15 +145,14 @@ const PropertiesMap: React.FC = () => {
               <MarkerClusterGroup
                 chunkedLoading
                 showCoverageOnHover={false}
-                maxClusterRadius={80}
+                maxClusterRadius={45}
                 iconCreateFunction={clusterIcon}
               >
                 {properties.map((property) => (
                   <Marker
                     key={property.propertyId}
                     position={[Number(property.latitude), Number(property.longitude)]}
-                    icon={pinIcon(property.propertyType)}
-                    eventHandlers={pinEvents}
+                    icon={pinIcon}
                   >
                     <Popup className="property-popup" minWidth={260} maxWidth={260} autoPanPadding={[24, 24]}>
                       <PopupCard property={property} />
